@@ -5,7 +5,7 @@
 const {chromium}=require('playwright');const fs=require('fs');const BASE=process.env.BASE||'http://localhost:8778/';
 let bad=0;const ck=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(c||x===undefined?'':' '+JSON.stringify(x)));if(!c)bad++;};
 const PAGES=['events','movements','jewhate','archaeology','haze','thankjews','quiz'],WIDTHS=[390,600,655,768,949,950,1024,1366,1920];
-const ORDER='Our History,Our Journeys,JewHate,Archaeology,Islamic Rule,Thank Jews,Quiz';
+const ORDER='Our History,Our Journeys,JewHate,Archaeology,Thank Jews,Quiz';
 const TITLE={390:36,768:42,1024:51,1366:63,1920:64};
 const FONTS=process.env.FONTS;
 async function fonts(page){
@@ -32,7 +32,7 @@ const hit=(a,b)=>a.left<b.right-.5&&a.right>b.left+.5&&a.top<b.bottom-.5&&a.bott
   ck(r.order===ORDER,t+'nav order',r.order);ck(r.quizLast&&r.labels.every(n=>n<=12),t+'Quiz rightmost, labels 12 characters or fewer',r.labels);
   ck(r.over<=1,t+'no sideways page scroll',r.over);
   ck(r.font>=13.99&&r.font<=17.01&&r.h>=35.9&&r.h<=40.1,t+'compact nav: text 14 to 17 px, items 36 to 40 px',{font:r.font,h:r.h});
-  ck(r.swipes===(w<655),t+'pill swipes only below about 655 px (swipes: '+r.swipes+')');
+  ck(r.swipes===(w<600),t+'pill swipes only below about 600 px (six items, 7 Dec) (swipes: '+r.swipes+')');
   if(TITLE[w])ck(Math.abs(r.title-TITLE[w])<=1,t+'title '+TITLE[w]+' px at this width',r.title);
   if(w>=950){const narrow=r.h1.right<=r.pill.left+1||r.h1.bottom<=r.pill.top+1||r.h1.top>=r.pill.bottom-1;ck(!r.h1lines.some(q=>hit(q,r.pill))&&!r.taglines.some(q=>hit(q,r.pill)),t+'nav shares the title line and does not overlap the title or tagline',{h1:r.h1lines,pill:r.pill});
    ck(r.pill.top<r.h1.top+r.title*1.1&&r.pill.bottom>r.h1.top,t+'nav is level with the title',{pill:[r.pill.top,r.pill.bottom],h1top:r.h1.top});}

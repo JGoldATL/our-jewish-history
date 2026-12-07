@@ -180,6 +180,7 @@ function paint(){
   const coarse=matchMedia('(pointer:coarse)').matches;
   for(const r of list){
     const inSel=selEv&&r.ev===selEv.key,isSel=legs?legs.has(r.id):r.id===selId;
+    if(SEL&&!F.trails&&r.ev!==SEL.ev)continue;   /* 3.7.2, F-173: with a card open or playing, the map draws only that card's own arrows; with no card (several shown in Moving now) it draws every active arrow; View all routes still draws every arrow */
     let st=strength(r);
     if(inSel){st=st||{o:1,active:true};}
     if(!st)continue;
